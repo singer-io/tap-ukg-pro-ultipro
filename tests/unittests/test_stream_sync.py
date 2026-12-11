@@ -201,16 +201,22 @@ class TestFullTableSync(unittest.TestCase):
     @patch(WRITE_RECORD)
     def test_writes_every_record_and_leaves_state_untouched(self, mock_write_record):
         path = STREAMS["roles"].path
-        client = make_client({path: [[{"roleId": "1"}, {"roleId": "2"}], [{"roleId": "3"}]]})
+        client = make_client({path: [[{"rolID": 1}, {"rolID": 2}], [{"rolID": 3}]]})
         stream = make_stream("roles", client)
-        state = {}
+        state = {"bookmarks": {"positions": {"dateTimeCreated": START_DATE}}}
+        original_state = copy.deepcopy(state)
 
         with Transformer() as transformer:
             count = stream.sync(state, transformer)
 
         self.assertEqual(count, 3)
-        self.assertEqual(mock_write_record.call_count, 3)
-        self.assertEqual(state, {})
+        written = [call.args for call in mock_write_record.call_args_list]
+        self.assertEqual(written, [
+            ("roles", {"rolID": 1}),
+            ("roles", {"rolID": 2}),
+            ("roles", {"rolID": 3}),
+        ])
+        self.assertEqual(state, original_state)
 
     @patch(WRITE_RECORD)
     def test_unselected_stream_writes_nothing(self, mock_write_record):
