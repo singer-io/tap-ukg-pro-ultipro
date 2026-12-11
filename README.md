@@ -406,17 +406,14 @@ The tap uses HTTP Basic authentication together with the UKG Pro customer API ke
 
     #### Unit Tests
 
-    Unit tests may be run with the following.
+    From the repository root, install the development dependencies in your virtual environment. Then run the unit tests with the same directory selection used in [continuous integration](.circleci/config.yml).
 
-    ```
-    python -m pytest --verbose
+    ```bash
+    python -m pip install -e '.[dev]'
+    python -m pytest --verbose tests/unittests
     ```
 
-    Note, you may need to install test dependencies.
-
-    ```
-    pip install -e .'[dev]'
-    ```
+    These tests use simulated responses and run without a UKG account or network connection once dependencies are installed. The top-level `tests/test_*.py` files are integration tests for a configured UKG tenant and the separate `tap_tester` package.
 ---
 
 Copyright &copy; 2019 Stitch
